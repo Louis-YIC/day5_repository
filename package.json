@@ -1,0 +1,34 @@
+{
+  "name": "day5_repository",
+  "version": "1.0.0",
+  "description": "Fork this repository and build **one** of the three mini MES scenarios using\r the full Claude Code workflow you learned in Days 1–4.",
+  "main": "server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "jest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yic-mes/day5_repository.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/yic-mes/day5_repository/issues"
+  },
+  "homepage": "https://github.com/yic-mes/day5_repository#readme",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "sqlite3": "^6.0.1"
+  },
+  "devDependencies": {
+    "jest": "^30.4.2",
+    "supertest": "^7.2.2"
+  }
+}
