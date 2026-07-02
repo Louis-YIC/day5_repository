@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>QR Scan Event Log</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>QR Scan Event Log</h1>
+
+    <section class="card">
+      <h2>Log a Scan</h2>
+      <form id="scan-form">
+        <label>
+          QR Code
+          <input type="text" id="qrCode" name="qrCode" placeholder="QR-A1B2C3" required />
+        </label>
+
+        <label>
+          Event Type
+          <select id="eventType" name="eventType" required>
+            <option value="IN">IN</option>
+            <option value="OUT">OUT</option>
+            <option value="MOVE">MOVE</option>
+          </select>
+        </label>
+
+        <label>
+          Location
+          <input type="text" id="location" name="location" placeholder="WH-01" maxlength="20" required />
+        </label>
+
+        <label>
+          Scanned By
+          <input type="text" id="scannedBy" name="scannedBy" placeholder="nguyen.van.a" maxlength="50" required />
+        </label>
+
+        <button type="submit">Submit Scan</button>
+      </form>
+      <p id="form-error" class="error" role="alert"></p>
+    </section>
+
+    <section class="card">
+      <h2>Scan History</h2>
+      <table id="scans-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>QR Code</th>
+            <th>Event Type</th>
+            <th>Location</th>
+            <th>Scanned By</th>
+            <th>Scanned At</th>
+          </tr>
+        </thead>
+        <tbody id="scans-body"></tbody>
+      </table>
+
+      <div class="pagination">
+        <button id="prev-page">Prev</button>
+        <span id="page-info"></span>
+        <button id="next-page">Next</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
