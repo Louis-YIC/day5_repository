@@ -17,7 +17,75 @@ function createApp(dbFilename) {
     res.json({ success: true, data: { status: 'ok' } });
   });
 
+  app.post('/scan', (req, res) => {
+    try {
+      const { qrCode, qr_code, eventType, event_type, location, scannedBy, scanned_by } = req.body || {};
+
+      const finalQrCode = qrCode ?? qr_code;
+      const finalEventType = eventType ?? event_type;
+      const finalScannedBy = scannedBy ?? scanned_by;
+
+      const error = validateScan({
+        qrCode: finalQrCode,
+        eventType: finalEventType,
+        location,
+        scannedBy: finalScannedBy,
+      });
+
+      if (error) {
+        return res.status(400).json({ success: false, error });
+      }
+
+      const insertSql = `
+        INSERT INTO scan_events (qr_code, event_type, location, scanned_by)
+        VALUES (?, ?, ?, ?)
+      `;
+
+      db.run(insertSql, [finalQrCode, finalEventType, location, finalScannedBy], function onInsert(err) {
+        if (err) {
+          console.error('Failed to insert scan event:', err.message);
+          return res.status(500).json({ success: false, error: 'Failed to save scan event' });
+        }
+
+        db.get('SELECT * FROM scan_events WHERE id = ?', [this.lastID], (selectErr, row) => {
+          if (selectErr) {
+            console.error('Failed to fetch inserted scan event:', selectErr.message);
+            return res.status(500).json({ success: false, error: 'Failed to load saved scan event' });
+          }
+
+          res.status(201).json({ success: true, data: row });
+        });
+      });
+    } catch (err) {
+      console.error('Unexpected error in POST /scan:', err.message);
+      res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+  });
+
   return app;
+}
+
+function validateScan({ qrCode, eventType, location, scannedBy }) {
+  const qrCodePattern = /^QR-[A-Za-z0-9]{6}$/;
+
+  if (!qrCode || typeof qrCode !== 'string' || !qrCodePattern.test(qrCode)) {
+    return 'qrCode is required and must match QR-XXXXXX (6 alphanumerics)';
+  }
+
+  const validEventTypes = ['IN', 'OUT', 'MOVE'];
+  if (!eventType || !validEventTypes.includes(eventType)) {
+    return 'eventType is required and must be one of IN, OUT, MOVE';
+  }
+
+  if (!location || typeof location !== 'string' || location.trim().length === 0 || location.length > 20) {
+    return 'location is required and must be a non-empty string up to 20 chars';
+  }
+
+  if (!scannedBy || typeof scannedBy !== 'string' || scannedBy.trim().length === 0 || scannedBy.length > 50) {
+    return 'scannedBy is required and must be a non-empty string up to 50 chars';
+  }
+
+  return null;
 }
 
 module.exports = { createApp };
