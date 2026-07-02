@@ -62,7 +62,71 @@ function createApp(dbFilename) {
     }
   });
 
+  app.get('/scans', (req, res) => {
+    try {
+      const { page, limit, error } = parsePagination(req.query);
+
+      if (error) {
+        return res.status(400).json({ success: false, error });
+      }
+
+      const offset = (page - 1) * limit;
+
+      db.get('SELECT COUNT(*) AS total FROM scan_events', [], (countErr, countRow) => {
+        if (countErr) {
+          console.error('Failed to count scan events:', countErr.message);
+          return res.status(500).json({ success: false, error: 'Failed to load scan events' });
+        }
+
+        const selectSql = `
+          SELECT * FROM scan_events
+          ORDER BY scanned_at DESC, id DESC
+          LIMIT ? OFFSET ?
+        `;
+
+        db.all(selectSql, [limit, offset], (selectErr, rows) => {
+          if (selectErr) {
+            console.error('Failed to fetch scan events:', selectErr.message);
+            return res.status(500).json({ success: false, error: 'Failed to load scan events' });
+          }
+
+          res.status(200).json({
+            success: true,
+            data: { data: rows, page, limit, total: countRow.total },
+          });
+        });
+      });
+    } catch (err) {
+      console.error('Unexpected error in GET /scans:', err.message);
+      res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+  });
+
   return app;
+}
+
+function parsePagination(query) {
+  const rawPage = query.page ?? '1';
+  const rawLimit = query.limit ?? '20';
+
+  const isPositiveInt = (value) => /^\d+$/.test(String(value)) && Number(value) > 0;
+
+  if (!isPositiveInt(rawPage)) {
+    return { error: 'page must be a positive integer' };
+  }
+
+  if (!isPositiveInt(rawLimit)) {
+    return { error: 'limit must be a positive integer' };
+  }
+
+  const page = Number(rawPage);
+  const limit = Number(rawLimit);
+
+  if (limit > 100) {
+    return { error: 'limit must not exceed 100' };
+  }
+
+  return { page, limit };
 }
 
 function validateScan({ qrCode, eventType, location, scannedBy }) {
